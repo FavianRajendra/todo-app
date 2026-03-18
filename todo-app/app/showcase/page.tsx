@@ -79,7 +79,7 @@ export default function ShowcasePage() {
             <Card variant="elevated" padding="lg">
               <p className="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest mb-4">All Sizes</p>
               <div className="flex items-end gap-4 flex-wrap">
-                {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map(size => (
+                {(['sm', 'md', 'lg'] as const).map(size => (
                   <div key={size} className="flex flex-col items-center gap-2">
                     <Avatar name="Alex Rivera" size={size} />
                     <span className="text-[10px] text-zinc-400">{size}</span>
@@ -294,19 +294,15 @@ export default function ShowcasePage() {
 
           <Card variant="elevated" padding="lg">
             <div className="flex items-end gap-6 flex-wrap">
-              {(['xs', 'sm', 'md', 'lg'] as const).map(size => (
+              {(['sm', 'md', 'lg'] as const).map(size => (
                 <div key={size} className="flex flex-col items-center gap-3">
-                  <Spinner size={size} className="text-zinc-700" />
+                  <Spinner size={size} />
                   <span className="text-[10px] text-zinc-400">{size}</span>
                 </div>
               ))}
               <div className="flex flex-col items-center gap-3">
-                <Spinner size="md" className="text-rose-500" />
-                <span className="text-[10px] text-zinc-400">colored</span>
-              </div>
-              <div className="flex flex-col items-center gap-3">
                 <div className="w-10 h-10 bg-zinc-900 rounded-xl flex items-center justify-center">
-                  <Spinner size="sm" className="text-white" />
+                  <Spinner size="sm" />
                 </div>
                 <span className="text-[10px] text-zinc-400">on dark</span>
               </div>

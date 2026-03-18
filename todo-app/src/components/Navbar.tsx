@@ -1,24 +1,26 @@
 'use client';
 
 import Link from 'next/link';
-import { Command, FlaskConical } from 'lucide-react';
+import { Command, Settings } from 'lucide-react';
 import { Avatar } from '@/src/components/ui/Avatar';
 import { getDailyVibe } from '@/src/hooks/useAura';
 import type { AuraTier } from '@/src/hooks/useAura';
+import type { UserProfile } from '@/src/types/user';
 
 interface NavbarProps {
   onOpenCommandPalette: () => void;
   auraPoints: number;
   auraTier: AuraTier;
+  user: UserProfile | null;
 }
 
-export function Navbar({ onOpenCommandPalette, auraPoints, auraTier }: NavbarProps) {
+export function Navbar({ onOpenCommandPalette, auraPoints, auraTier, user }: NavbarProps) {
   const vibe = getDailyVibe();
 
   return (
     <nav className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-zinc-100">
       <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-        {/* Left: logo + lab link */}
+        {/* Left: logo + settings link */}
         <div className="flex items-center gap-3 min-w-0">
           <div className="flex items-center gap-2 flex-shrink-0">
             <div className="w-7 h-7 bg-zinc-900 rounded-lg flex items-center justify-center">
@@ -28,14 +30,13 @@ export function Navbar({ onOpenCommandPalette, auraPoints, auraTier }: NavbarPro
           </div>
 
           <Link
-            href="/showcase"
+            href="/settings"
             className="hidden sm:flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-zinc-600 transition-colors px-2 py-1 rounded-lg hover:bg-zinc-50"
           >
-            <FlaskConical size={11} />
-            <span>lab</span>
+            <Settings size={11} />
+            <span>settings</span>
           </Link>
 
-          {/* Daily vibe — hidden on small screens */}
           <span className="hidden md:block text-[11px] text-zinc-400 truncate italic">
             {vibe}
           </span>
@@ -43,13 +44,14 @@ export function Navbar({ onOpenCommandPalette, auraPoints, auraTier }: NavbarPro
 
         {/* Right: aura chip + avatar + cmd */}
         <div className="flex items-center gap-2 flex-shrink-0">
-          {/* Aura score */}
           <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 bg-zinc-50 border border-zinc-100 rounded-full">
             <span className="text-sm leading-none">{auraTier.emoji}</span>
             <span className="text-[11px] font-semibold text-zinc-600">{auraPoints} aura</span>
           </div>
 
-          <Avatar name="You" size="xs" />
+          <Link href="/settings">
+            <Avatar name={user?.username ?? 'You'} src={user?.avatarUrl} size="sm" />
+          </Link>
 
           <button
             onClick={onOpenCommandPalette}

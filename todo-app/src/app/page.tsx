@@ -6,8 +6,8 @@ import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/Input';
 import { Card } from '@/src/components/ui/Card';
 import { Badge } from '@/src/components/ui/Badge';
-import { Avatar } from '@/src/components/ui/avatar';
-import { Spinner } from '@/src/components/ui/spinner';
+import { Avatar } from '@/src/components/ui/Avatar';
+import { Spinner } from '@/src/components/ui/Spinner';
 
 export default function ComponentShowcase() {
   const [loadingVariant, setLoadingVariant] = useState<string | null>(null);
@@ -171,7 +171,7 @@ export default function ComponentShowcase() {
             <Card padding="md">
               <p className="text-xs font-medium text-gray-500 mb-3">Sizes</p>
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="primary" size="sm">sm</Badge>
+                <Badge variant="default" size="sm">sm</Badge>
                 <Badge variant="urgent" size="sm">sm urgent</Badge>
                 <Badge variant="success" size="md">md done</Badge>
                 <Badge variant="info" size="md">md info</Badge>

@@ -12,10 +12,10 @@ import {
   Menu,
   X,
 } from 'lucide-react';
-import { Avatar } from '@/components/ui/Avatar';
+import { Avatar } from '@/src/components/ui/Avatar';
 
 const navItems = [
-  { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+  { label: 'Dashboard', href: '/',          icon: LayoutDashboard },
   { label: 'Projects',  href: '/projects',  icon: FolderKanban },
   { label: 'Members',   href: '/members',   icon: Users },
   { label: 'Settings',  href: '/settings',  icon: Settings },
@@ -43,7 +43,7 @@ function Sidebar({ onClose }: { onClose?: () => void }) {
       {/* Nav */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
         {navItems.map(({ label, href, icon: Icon }) => {
-          const active = pathname === href || pathname.startsWith(href + '/');
+          const active = href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/');
           return (
             <Link
               key={href}
@@ -92,7 +92,7 @@ export default function DashboardLayout({
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-20 bg-black/40 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
           aria-hidden="true"
         />
@@ -101,7 +101,7 @@ export default function DashboardLayout({
       {/* Mobile sidebar */}
       <aside
         className={clsx(
-          'fixed inset-y-0 left-0 z-30 flex-shrink-0 transition-transform duration-200 lg:hidden',
+          'fixed inset-y-0 left-0 z-50 flex-shrink-0 transition-transform duration-300 ease-in-out lg:hidden',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >

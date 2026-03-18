@@ -2,22 +2,27 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { X } from 'lucide-react';
-import { Priority, Category, PRIORITY_CONFIG, CATEGORY_CONFIG } from '@/src/types/todo';
+import { Priority, PRIORITY_CONFIG } from '@/src/types/todo';
+import { useCategories } from '@/src/hooks/useCategories';
+import { Button } from '@/src/components/ui/button';
 import clsx from 'clsx';
 
 const priorities: Priority[] = ['urgent', 'high', 'medium', 'low'];
-const categories: Category[] = ['work', 'personal', 'health', 'finance', 'learning', 'other'];
 
 interface QuickAddModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAdd: (title: string, priority: Priority, category: Category) => void;
+  onAdd: (title: string, priority: Priority, category: string, tags: string[]) => void;
 }
 
 export function QuickAddModal({ isOpen, onClose, onAdd }: QuickAddModalProps) {
+  const { allCategories } = useCategories();
+
   const [title, setTitle] = useState('');
   const [priority, setPriority] = useState<Priority>('medium');
-  const [category, setCategory] = useState<Category>('work');
+  const [category, setCategory] = useState('work');
+  const [tagInput, setTagInput] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -27,13 +32,23 @@ export function QuickAddModal({ isOpen, onClose, onAdd }: QuickAddModalProps) {
       setTitle('');
       setPriority('medium');
       setCategory('work');
+      setTagInput('');
+      setTags([]);
     }
   }, [isOpen]);
+
+  const addTag = (value: string) => {
+    const trimmed = value.trim();
+    if (trimmed && !tags.includes(trimmed) && tags.length < 4) {
+      setTags(prev => [...prev, trimmed]);
+    }
+    setTagInput('');
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    onAdd(title.trim(), priority, category);
+    onAdd(title.trim(), priority, category, tags);
     onClose();
   };
 
@@ -41,13 +56,8 @@ export function QuickAddModal({ isOpen, onClose, onAdd }: QuickAddModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/20 backdrop-blur-sm"
-        onClick={onClose}
-      />
+      <div className="absolute inset-0 bg-black/20 backdrop-blur-sm" onClick={onClose} />
 
-      {/* Sheet */}
       <div className="relative w-full sm:max-w-lg mx-0 sm:mx-4 bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-zinc-100">
         <div className="px-5 pt-5 pb-6">
           <div className="flex items-center justify-between mb-5">
@@ -55,10 +65,7 @@ export function QuickAddModal({ isOpen, onClose, onAdd }: QuickAddModalProps) {
               <span className="text-lg leading-none">⚡</span>
               <h2 className="text-sm font-semibold text-zinc-900">New Task</h2>
             </div>
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-lg hover:bg-zinc-100 text-zinc-400 transition-colors"
-            >
+            <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-zinc-100 text-zinc-400 transition-colors">
               <X size={15} />
             </button>
           </div>
@@ -97,45 +104,70 @@ export function QuickAddModal({ isOpen, onClose, onAdd }: QuickAddModalProps) {
                 </div>
               </div>
 
-              {/* Category */}
+              {/* Category — dynamic from useCategories */}
               <div>
                 <p className="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest mb-2">Category</p>
                 <div className="flex flex-wrap gap-1.5">
-                  {categories.map(c => (
+                  {allCategories.map(cat => (
                     <button
-                      key={c}
+                      key={cat.id}
                       type="button"
-                      onClick={() => setCategory(c)}
+                      onClick={() => setCategory(cat.id)}
                       className={clsx(
                         'px-3 py-1 text-xs font-semibold rounded-full transition-all flex items-center gap-1',
-                        category === c
-                          ? CATEGORY_CONFIG[c].color
+                        category === cat.id
+                          ? cat.colorClass
                           : 'bg-zinc-50 text-zinc-400 hover:bg-zinc-100'
                       )}
                     >
-                      <span>{CATEGORY_CONFIG[c].emoji}</span>
-                      <span>{CATEGORY_CONFIG[c].label}</span>
+                      <span>{cat.emoji}</span>
+                      <span>{cat.label}</span>
                     </button>
                   ))}
                 </div>
               </div>
+
+              {/* Tags */}
+              <div>
+                <p className="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest mb-2">Tags</p>
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-zinc-200 focus-within:border-zinc-400 transition-all">
+                  <input
+                    value={tagInput}
+                    onChange={e => setTagInput(e.target.value)}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') { e.preventDefault(); addTag(tagInput); }
+                      if (e.key === ',')     { e.preventDefault(); addTag(tagInput); }
+                    }}
+                    placeholder="type a tag, press Enter"
+                    className="flex-1 text-sm text-zinc-900 placeholder:text-zinc-300 outline-none bg-transparent"
+                  />
+                </div>
+                {tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {tags.map(tag => (
+                      <span key={tag} className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600">
+                        {tag}
+                        <button
+                          type="button"
+                          onClick={() => setTags(prev => prev.filter(t => t !== tag))}
+                          className="hover:text-rose-500 transition-colors leading-none"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="flex gap-2 mt-5">
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex-1 py-2.5 text-sm font-medium text-zinc-500 bg-zinc-50 hover:bg-zinc-100 rounded-xl transition-colors"
-              >
+              <Button type="button" variant="secondary" size="md" onClick={onClose} className="flex-1">
                 Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={!title.trim()}
-                className="flex-1 py-2.5 text-sm font-medium text-white bg-zinc-900 hover:bg-zinc-700 rounded-xl transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-              >
+              </Button>
+              <Button type="submit" variant="primary" size="md" disabled={!title.trim()} className="flex-1">
                 Add Task ✓
-              </button>
+              </Button>
             </div>
           </form>
         </div>

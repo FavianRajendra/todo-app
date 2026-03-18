@@ -45,3 +45,32 @@ export function Avatar({ name, src, size = 'md' }: AvatarProps) {
     </div>
   );
 }
+
+interface AvatarGroupProps {
+  names: string[];
+  max?: number;
+  size?: 'sm' | 'md' | 'lg';
+}
+
+export function AvatarGroup({ names, max = 4, size = 'sm' }: AvatarGroupProps) {
+  const shown = names.slice(0, max);
+  const rest = names.length - max;
+
+  return (
+    <div className="flex -space-x-2">
+      {shown.map(name => (
+        <div key={name} className="ring-2 ring-white rounded-full">
+          <Avatar name={name} size={size} />
+        </div>
+      ))}
+      {rest > 0 && (
+        <div className={clsx(
+          'ring-2 ring-white rounded-full bg-zinc-200 flex items-center justify-center font-bold text-zinc-500 text-xs',
+          sizeClasses[size]
+        )}>
+          +{rest}
+        </div>
+      )}
+    </div>
+  );
+}

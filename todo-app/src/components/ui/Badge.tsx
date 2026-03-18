@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 
-type BadgeVariant =
+export type BadgeVariant =
   | 'default'
   | 'urgent' | 'high' | 'medium' | 'low'
   | 'success' | 'info' | 'warning'

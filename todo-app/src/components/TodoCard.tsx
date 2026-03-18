@@ -2,14 +2,21 @@
 
 import { useState, useRef } from 'react';
 import { Trash2 } from 'lucide-react';
-import { Todo, PRIORITY_CONFIG, CATEGORY_CONFIG } from '@/src/types/todo';
+import { Todo, PRIORITY_CONFIG } from '@/src/types/todo';
+import { CardVariant } from '@/src/types/preferences';
+import { useCategories, BUILT_IN_IDS } from '@/src/hooks/useCategories';
 import { Badge } from '@/src/components/ui/Badge';
+import { Card } from '@/src/components/ui/Card';
+import { Spinner } from '@/src/components/ui/Spinner';
+import type { BadgeVariant } from '@/src/components/ui/Badge';
 import clsx from 'clsx';
 
 interface TodoCardProps {
   todo: Todo;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
+  cardVariant?: CardVariant;
+  badgeSize?: 'sm' | 'md';
 }
 
 const CONFETTI_EMOJIS = ['✨', '🎉', '🔥', '💫', '⭐', '🎊', '💥', '🌟'];
@@ -21,12 +28,16 @@ interface Particle {
   delay: number;
 }
 
-export function TodoCard({ todo, onToggle, onDelete }: TodoCardProps) {
+export function TodoCard({ todo, onToggle, onDelete, cardVariant = 'default', badgeSize = 'sm' }: TodoCardProps) {
   const [hovered, setHovered] = useState(false);
   const [particles, setParticles] = useState<Particle[]>([]);
+  const [isDeleting, setIsDeleting] = useState(false);
   const counterRef = useRef(0);
+  const { getCategoryConfig } = useCategories();
+
   const priority = PRIORITY_CONFIG[todo.priority];
-  const category = CATEGORY_CONFIG[todo.category];
+  const category = getCategoryConfig(todo.category);
+  const isCategoryBuiltIn = BUILT_IN_IDS.includes(todo.category as typeof BUILT_IN_IDS[number]);
 
   const handleToggle = () => {
     if (!todo.completed) {
@@ -42,81 +53,107 @@ export function TodoCard({ todo, onToggle, onDelete }: TodoCardProps) {
     onToggle(todo.id);
   };
 
-  return (
-    <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className={clsx(
-        'group relative flex items-center gap-3 px-4 py-3.5 bg-white rounded-xl border transition-all duration-150',
-        'border-zinc-100 hover:border-zinc-200 hover:shadow-sm',
-        todo.completed && 'opacity-50'
-      )}
-    >
-      {/* Priority bar */}
-      <div className={clsx('w-1 h-7 rounded-full flex-shrink-0', priority.dot)} />
+  const handleDelete = () => {
+    if (isDeleting) return;
+    setIsDeleting(true);
+    setTimeout(() => onDelete(todo.id), 500);
+  };
 
-      {/* Checkbox with confetti origin */}
-      <div className="relative flex-shrink-0">
+  return (
+    <Card
+      variant={cardVariant}
+      padding="none"
+      className={clsx('group relative overflow-hidden transition-all duration-150', todo.completed && 'opacity-50')}
+    >
+      {/* Deletion overlay — pops up over the card */}
+      {isDeleting && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 bg-white/80 backdrop-blur-[2px]">
+          <Spinner size="sm" />
+          <span className="text-xs font-medium text-zinc-400">Removing…</span>
+        </div>
+      )}
+
+      <div
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        className="relative flex items-center gap-3 px-4 py-3.5"
+      >
+        {/* Priority bar */}
+        <div className={clsx('w-1 h-7 rounded-full flex-shrink-0', priority.dot)} />
+
+        {/* Checkbox with confetti origin */}
+        <div className="relative flex-shrink-0">
+          <button
+            onClick={handleToggle}
+            className={clsx(
+              'w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all',
+              todo.completed
+                ? 'bg-zinc-900 border-zinc-900'
+                : 'border-zinc-300 hover:border-zinc-500'
+            )}
+          >
+            {todo.completed && (
+              <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+                <path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </button>
+
+          {particles.map(p => (
+            <span
+              key={p.id}
+              className="particle"
+              style={{ left: `${p.x}px`, top: '-4px', animationDelay: `${p.delay}ms` }}
+            >
+              {p.emoji}
+            </span>
+          ))}
+        </div>
+
+        {/* Title */}
+        <div className="relative flex-1 min-w-0">
+          <p className={clsx(
+            'text-sm font-medium truncate transition-colors duration-300',
+            todo.completed ? 'text-zinc-400' : 'text-zinc-800'
+          )}>
+            {todo.title}
+          </p>
+          <div
+            className="absolute left-0 h-[1.5px] bg-zinc-500 rounded-full transition-all duration-500 ease-in-out"
+            style={{ top: '50%', transform: 'translateY(-50%)', width: todo.completed ? '100%' : '0%' }}
+          />
+        </div>
+
+        {/* Badges */}
+        <div className="flex items-center gap-1.5 flex-shrink-0 flex-wrap justify-end">
+          {(todo.tags ?? []).map(tag => (
+            <Badge key={tag} variant="default" size={badgeSize}>{tag}</Badge>
+          ))}
+          <Badge
+            variant={isCategoryBuiltIn ? todo.category as BadgeVariant : 'default'}
+            className={!isCategoryBuiltIn ? category.colorClass : undefined}
+            emoji={category.emoji}
+            size={badgeSize}
+          >
+            {category.label}
+          </Badge>
+          <Badge variant={todo.priority as BadgeVariant} emoji={priority.emoji} size={badgeSize}>
+            {priority.label}
+          </Badge>
+        </div>
+
+        {/* Delete */}
         <button
-          onClick={handleToggle}
+          onClick={handleDelete}
+          disabled={isDeleting}
           className={clsx(
-            'w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all',
-            todo.completed
-              ? 'bg-zinc-900 border-zinc-900'
-              : 'border-zinc-300 hover:border-zinc-500'
+            'p-1 rounded-md text-zinc-300 hover:text-rose-400 hover:bg-rose-50 transition-all flex-shrink-0',
+            hovered ? 'opacity-100' : 'opacity-0'
           )}
         >
-          {todo.completed && (
-            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
-              <path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          )}
+          <Trash2 size={14} />
         </button>
-
-        {/* Confetti particles */}
-        {particles.map(p => (
-          <span
-            key={p.id}
-            className="particle"
-            style={{
-              left: `${p.x}px`,
-              top: '-4px',
-              animationDelay: `${p.delay}ms`,
-            }}
-          >
-            {p.emoji}
-          </span>
-        ))}
       </div>
-
-      {/* Title */}
-      <p className={clsx(
-        'flex-1 text-sm font-medium text-zinc-800 truncate',
-        todo.completed && 'line-through text-zinc-400'
-      )}>
-        {todo.title}
-      </p>
-
-      {/* Badges */}
-      <div className="flex items-center gap-1.5 flex-shrink-0">
-        <Badge variant={todo.category} emoji={category.emoji}>
-          {category.label}
-        </Badge>
-        <Badge variant={todo.priority} emoji={priority.emoji}>
-          {priority.label}
-        </Badge>
-      </div>
-
-      {/* Delete */}
-      <button
-        onClick={() => onDelete(todo.id)}
-        className={clsx(
-          'p-1 rounded-md text-zinc-300 hover:text-rose-400 hover:bg-rose-50 transition-all',
-          hovered ? 'opacity-100' : 'opacity-0'
-        )}
-      >
-        <Trash2 size={14} />
-      </button>
-    </div>
+    </Card>
   );
 }

@@ -9,6 +9,7 @@ function generateId() {
 
 export function useTodos() {
   const [todos, setTodos] = useState<Todo[]>([]);
+  const [hydrated, setHydrated] = useState(false);
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -18,14 +19,16 @@ export function useTodos() {
     } catch {
       // ignore
     }
+    setHydrated(true);
   }, []);
 
-  // Persist on change
+  // Persist on change — only after hydration to avoid overwriting with []
   useEffect(() => {
+    if (!hydrated) return;
     localStorage.setItem('focus-todos', JSON.stringify(todos));
-  }, [todos]);
+  }, [todos, hydrated]);
 
-  const addTodo = useCallback((title: string, priority: Priority, category: Category) => {
+  const addTodo = useCallback((title: string, priority: Priority, category: Category, tags: string[] = []) => {
     const todo: Todo = {
       id: generateId(),
       title,
@@ -33,6 +36,7 @@ export function useTodos() {
       category,
       completed: false,
       createdAt: new Date().toISOString(),
+      tags,
     };
     setTodos(prev => [...prev, todo]);
     return todo;

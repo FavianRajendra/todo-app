@@ -1,5 +1,5 @@
 export type Priority = 'urgent' | 'high' | 'medium' | 'low';
-export type Category = 'work' | 'personal' | 'health' | 'finance' | 'learning' | 'other';
+export type Category = string;
 
 export interface Todo {
   id: string;
@@ -8,6 +8,7 @@ export interface Todo {
   category: Category;
   completed: boolean;
   createdAt: string;
+  tags?: string[];
 }
 
 export const PRIORITY_ORDER: Record<Priority, number> = {
