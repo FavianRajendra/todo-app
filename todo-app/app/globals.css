@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Emoji confetti burst */
+@keyframes particle-float {
+  0%   { transform: translateY(0) rotate(0deg) scale(1);   opacity: 1; }
+  60%  { opacity: 1; }
+  100% { transform: translateY(-64px) rotate(40deg) scale(0.4); opacity: 0; }
+}
+
+.particle {
+  position: absolute;
+  pointer-events: none;
+  animation: particle-float 0.7s ease-out forwards;
+  font-size: 16px;
+  line-height: 1;
+  z-index: 50;
+}
+
+/* Aura XP flash */
+@keyframes xp-pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.xp-pop {
+  animation: xp-pop 0.3s ease-out;
+}
