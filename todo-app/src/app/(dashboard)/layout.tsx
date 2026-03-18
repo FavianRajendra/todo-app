@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { Avatar } from '@/src/components/ui/Avatar';
+import { projects } from '@/src/lib/dummy-data';
 
 const navItems = [
   { label: 'Dashboard', href: '/',          icon: LayoutDashboard },
@@ -62,6 +63,35 @@ function Sidebar({ onClose }: { onClose?: () => void }) {
           );
         })}
       </nav>
+
+      {/* Projects shortcut */}
+      <div className="px-3 pb-4">
+        <p className="px-3 mb-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">Projects</p>
+        <div className="space-y-0.5">
+          {projects.map((project) => {
+            const active = pathname.startsWith(`/projects/${project.id}`);
+            return (
+              <Link
+                key={project.id}
+                href={`/projects/${project.id}`}
+                onClick={onClose}
+                className={clsx(
+                  'flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-sm transition-colors',
+                  active
+                    ? 'bg-primary-50 text-primary-700 font-medium'
+                    : 'text-slate-600 hover:bg-slate-200'
+                )}
+              >
+                <span
+                  className="h-2.5 w-2.5 rounded-sm shrink-0"
+                  style={{ backgroundColor: project.color }}
+                />
+                <span className="truncate">{project.name}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
 
       {/* User */}
       <div className="px-4 py-4 border-t border-slate-200 flex items-center gap-3">
